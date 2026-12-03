@@ -4,6 +4,14 @@
 
 ## Третья лабораторная
 
+## Event Stroming
+
+- [Event Storming](https://miro.com/app/board/uXjVEOhXQR4=/).
+
+## USM
+- [User Story Map](https://miro.com/app/board/uXjVEOhXQR4=/?moveToWidget=3458764690809875658).
+
+
 В работе описаны требования к приложению и основные термины:
 
 - [Введение](<1. Исходные сведения/Введение.md>) — задача проекта, пользователи и функции.
@@ -24,7 +32,3 @@
 - [Контейнеры](<2. Технический проект/Контейнеры.md>).
 - [Компоненты веб-приложения](<2. Технический проект/Компоненты.md>).
 
-## Предыдущие работы
-
-- [Event Storming](https://miro.com/app/board/uXjVEOhXQR4=/).
-- [User Story Map](https://miro.com/app/board/uXjVEOhXQR4=/?moveToWidget=3458764690809875658).
