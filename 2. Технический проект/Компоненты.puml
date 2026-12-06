@@ -6,57 +6,40 @@
 !include lib/icons/devicons2/python.puml
 !include lib/icons/devicons2/postgresql.puml
 
-title Спортивная статистика | L3: Компоненты веб-приложения
+title Спортивная статистика | L3: Ведение матча
 LAYOUT_TOP_DOWN()
 UpdateLegendTitle("Легенда")
-AddElementTag("R1", $bgColor="#FFF7ED", $fontColor="#63320A", $borderColor="#D97706", $borderThickness="2", $legendText="R1: первый релиз")
-AddElementTag("R2", $bgColor="#F5F3FF", $fontColor="#33266B", $borderColor="#8B5CF6", $borderThickness="2", $legendText="R2: второй релиз")
 
-Person(user, "Пользователь в браузере", "Действует в рамках назначенных прав")
-ContainerDb(db, "База данных", "PostgreSQL 18 / Psycopg 3", "Одна БД из L2", $sprite="postgresql")
-Container(files, "Файлы материалов [R1]", "Закрытый каталог сервера", "То же файловое хранилище, что на L2", $tags="R1")
-System_Ext(source, "Внешняя спортивная база [R2]", "Поставщик пакета импорта", $tags="R2")
+Person(user, "Пользователь в браузере", "Оператор, организатор или зритель")
+ContainerDb(db, "База данных", "PostgreSQL 18", "Та же база, что на L2", $sprite="postgresql")
 
 Container_Boundary(web, "Веб-приложение | Python / Django") {
-    Component(pages, "Страницы и JSON", "Django views / forms / templates", "Принимает команды и запросы; выводит HTML, JSON, ошибки и конфликт версии", $sprite="django")
-    Component(access, "Аккаунты и доступ", "Django Auth / Python", "Вход, сеансы, подтверждение почты, назначения ролей и область доступа")
-    Component(competitions, "Соревнования и составы", "Python", "Сезоны, допуск, расписание и подтверждённые составы; архив с R1")
-    Component(commands, "Изменения матча", "Python / transaction.atomic", "Проверяет действие, ключ повтора и версию. Блокирует матч, сохраняет действие и историю", $sprite="python")
-    Component(protocols, "Протоколы и публикация", "Python", "Создаёт версию протокола, подтверждает её и открывает официальную корректировку")
-    Component(statistics, "Чтение статистики", "Python / SQL-агрегации", "Предварительное табло, официальные показатели и фильтры; сравнения с R1")
-    Component(materials, "Материалы [R1]", "Python", "Черновик, параметры, задание, готовая версия и публикация; прогноз с R2", $tags="R1")
-    Component(media, "Видео и фрагменты [R1]", "Python", "Загрузка, задание обработки, связь с действием и проверка границ фрагмента", $tags="R1")
-    Component(imports, "Адаптер импорта [R2]", "Python / HTTPS-клиент", "Пакет, внешние идентификаторы и конфликты; применение только после проверки", $tags="R2")
-    Component(orm, "Доступ к данным", "Django ORM / Psycopg 3", "Модели и запросы своих модулей. Общая транзакция для связанного изменения")
+    Component(access, "Аккаунты и доступ", "Django Auth / Python", "Проверяет право на операцию в конкретном матче")
+    Component(competitions, "Соревнования и составы", "Python", "Предоставляет сведения о подтверждённых составах и участниках")
+
+    Boundary(matches, "Модуль «Матчи»", "Область на диаграмме") {
+        Component(pages, "Страницы и JSON матча", "Django views / forms", "Принимает формы и запросы табло. Возвращает HTML или JSON", $sprite="django")
+        Component(commands, "Команды матча", "Python", "Ведёт матч, меняет игровые действия и настраивает видимость табло", $sprite="python")
+        Component(protocols, "Протоколы и публикация", "Python", "Готовит, подтверждает и публикует версию протокола. Открывает корректировку")
+        Component(scoreboard, "Чтение табло", "Python", "Отдаёт счёт и показатели одной версии с учётом видимости")
+        Component(rules, "Правила матча", "Python", "Проверяет состояние, состав, участника, тип и время действия. Считает предварительные показатели")
+        Component(storage, "Доступ к данным матча", "Django ORM / Psycopg 3", "Работа с версиями, действиями, протоколами, аудитом и ключами повтора")
+    }
 }
 
-Rel(user, pages, "Отправляет форму или запрос табло", "HTTPS; HTML/JSON")
-Rel(pages, access, "Вход, сеансы и права")
-Rel(pages, competitions, "Сезон, расписание и состав")
-Rel(pages, commands, "Действие, версия и ключ повтора")
-Rel(pages, protocols, "Формирование и публикация")
-Rel(pages, statistics, "Статистика и табло")
-Rel(pages, materials, "Черновик и публикация [R1]")
-Rel(pages, media, "Видео и фрагмент [R1]")
-Rel(pages, imports, "Пакет и сопоставления [R2]")
-Rel(commands, access, "Проверяет доступ к матчу")
-Rel(commands, competitions, "Проверяет участников и составы")
-Rel(protocols, commands, "Проверяет версию и меняет статус")
-Rel(materials, statistics, "Получает выбранный срез [R1]")
-Rel(imports, commands, "Применяет проверенные действия [R2]")
-Rel(access, orm, "Аккаунты, сеансы и назначения")
-Rel(competitions, orm, "Соревнования, составы и архив")
-Rel(commands, orm, "Транзакция матча и журнал")
-Rel(protocols, orm, "Версии протоколов и подтверждения")
-Rel(statistics, orm, "Только чтение и расчёты")
-Rel(materials, orm, "Черновики и задания [R1]")
-Rel(media, orm, "Видео и попытки [R1]")
-Rel(imports, orm, "Пакеты и сопоставления [R2]")
-Rel(orm, db, "Выполняет запросы и транзакции", "SQL/TCP; Psycopg 3")
-Rel(materials, files, "Проверяет и читает готовый материал [R1]", "Файловый API ОС")
-Rel(media, files, "Сохраняет загрузку и читает готовое видео [R1]", "Файловый API ОС")
-Rel(imports, source, "Получает JSON-пакет [R2]", "HTTPS/JSON")
+Rel_D(user, pages, "Отправляет формы и запрашивает табло", "HTTPS")
+Rel_D(pages, commands, "Передаёт команду, версию и ключ повтора")
+Rel_D(pages, protocols, "Передаёт команду по протоколу")
+Rel_D(pages, scoreboard, "Запрашивает текущее табло")
+Rel_L(commands, access, "Проверяет право вести матч")
+Rel_D(protocols, access, "Проверяет право на протокол")
+Rel_D(commands, competitions, "Читает составы и участников")
+Rel_D(commands, rules, "Проверяет действие и пересчитывает показатели")
+Rel_D(commands, storage, "Блокирует матч и сохраняет правку с историей")
+Rel_D(protocols, storage, "Под блокировкой матча сверяет версию и сохраняет протокол")
+Rel_D(scoreboard, storage, "Читает видимость и один снимок счёта")
+Rel_D(storage, db, "Читает данные и выполняет транзакции", "SQL/TCP")
 
 SHOW_LEGEND()
-caption Связи внутри приложения - вызовы Python. Внешние связи подписаны протоколом.
+caption Внутренние стрелки показывают вызовы Python. Пунктирная рамка модуля задаёт область разбора.
 @enduml
