@@ -1,5 +1,5 @@
 @startuml
-title Проведение матча и корректировка результата\nUML Activity · Спортивная статистика
+title Проведение матча и корректировка результата\nUML Activity
 
 skinparam defaultFontName Arial
 skinparam defaultFontSize 14
