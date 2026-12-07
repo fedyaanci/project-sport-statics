@@ -1,6 +1,7 @@
 @startuml
 !define RELATIVE_INCLUDE "."
 !include style.puml
+!$BOUNDARY_LEGEND_TEXT = "Группа внешних систем"
 !include lib/C4/C4_Container.puml
 !include lib/icons/devicons2/django.puml
 !include lib/icons/devicons2/python.puml
@@ -13,8 +14,11 @@ UpdateLegendTitle("Легенда")
 AddRelTag("django", $lineColor="#176091", $textColor="#15456A", $lineThickness="2", $legendText="Основные связи веб-приложения")
 
 Person(user, "Пользователи сервиса", "Работают через браузер")
-System_Ext(mail, "Почтовый сервис", "Доставляет письма пользователям и администратору")
-System_Ext(source, "Внешняя спортивная база", "Предоставляет пакеты данных для импорта")
+
+Boundary(external, "Внешние системы") {
+    System_Ext(source, "Внешняя спортивная база", "Предоставляет пакеты данных для импорта")
+    System_Ext(mail, "Почтовый сервис", "Доставляет письма пользователям и администратору")
+}
 
 System_Boundary(sport, "Граница системы «Спортивная статистика»") {
     Container(web, "Веб-приложение", "Python 3.13 / Django 5.2 LTS", "Принимает формы, применяет бизнес-правила и отдаёт HTML и JSON", $sprite="django")
@@ -28,8 +32,8 @@ Rel_D(user, web, "Открывают страницы и табло", "HTTPS", $
 Rel_D(web, db, "Читает и сохраняет данные, ставит задания", "SQL/TCP", $tags="django")
 Rel_D(short_jobs, db, "Забирает задания, пишет результат", "SQL/TCP")
 Rel_D(video_jobs, db, "Забирает видеозадания, пишет результат", "SQL/TCP")
-Rel_R(short_jobs, mail, "Передаёт письма", "SMTP/TLS")
-Rel_L(web, source, "Запрашивает данные для импорта", "HTTPS / JSON")
+Rel_Up(short_jobs, mail, "Передаёт письма", "SMTP/TLS")
+Rel_Up(web, source, "Запрашивает данные для импорта", "HTTPS / JSON")
 Rel_D(web, files, "Сохраняет загрузки, выдаёт файлы", "Файловый API ОС")
 Rel_D(short_jobs, files, "Сохраняет материалы", "Файловый API ОС")
 Rel_D(video_jobs, files, "Читает и сохраняет видео", "Файловый API ОС")
