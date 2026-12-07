@@ -6,20 +6,18 @@
 title C4 / Context — Спортивная статистика
 LAYOUT_TOP_DOWN()
 UpdateLegendTitle("Легенда")
-AddElementTag("R1", $bgColor="#FFF7ED", $fontColor="#63320A", $borderColor="#D97706", $borderThickness="2", $legendText="R1: первый релиз")
-AddElementTag("R2", $bgColor="#F5F3FF", $fontColor="#33266B", $borderColor="#8B5CF6", $borderThickness="2", $legendText="R2: второй релиз")
 
 Person(organizer, "Организатор", "Отвечает за соревнование")
 Person(operator, "Оператор", "Ведёт протокол матча")
 Person(coach, "Тренер", "Работает со своей командой")
 Person(reader, "Читатель", "Гость, игрок, фанат или аналитик")
-Person(author, "Автор материалов [R1]", "Журналист, тренер или фанат", $tags="R1")
-Person(video_editor, "Редактор видео [R1]", "Работает с записями матчей", $tags="R1")
+Person(author, "Автор материалов", "Журналист, тренер или фанат")
+Person(video_editor, "Редактор видео", "Работает с записями матчей")
 Person(admin, "Администратор", "Управляет рабочим доступом")
 
 System(sport, "Спортивная статистика", "Хранит результаты соревнований, показывает табло и статистику, публикует материалы")
 System_Ext(mail, "Почтовый сервис", "Доставляет письма пользователям и администратору")
-System_Ext(source, "Внешняя спортивная база [R2]", "Предоставляет пакеты данных для импорта", $tags="R2")
+System_Ext(source, "Внешняя спортивная база", "Предоставляет пакеты данных для импорта")
 
 Rel_D(organizer, sport, "Проводит соревнования и утверждает результаты")
 Rel_D(operator, sport, "Записывает действия и готовит протокол")
@@ -28,8 +26,8 @@ Rel_D(reader, sport, "Смотрит табло, статистику и вид�
 Rel_D(author, sport, "Готовит и публикует материалы")
 Rel_D(video_editor, sport, "Загружает видео и размечает фрагменты")
 Rel_D(admin, sport, "Управляет правами и привязкой игроков")
-Rel_L(sport, mail, "Передаёт письма для отправки")
-Rel_R(sport, source, "Запрашивает данные для импорта")
+Rel_D(sport, mail, "Передаёт письма для отправки")
+Rel_D(sport, source, "Запрашивает данные для импорта")
 
 SHOW_LEGEND()
 @enduml
