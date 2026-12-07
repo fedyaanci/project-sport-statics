@@ -6,43 +6,46 @@
 !include lib/icons/devicons2/python.puml
 !include lib/icons/devicons2/postgresql.puml
 
-title Спортивная статистика | L2: Контейнеры
+title C4 / Container — Спортивная статистика
 LAYOUT_TOP_DOWN()
+skinparam linetype polyline
 UpdateLegendTitle("Легенда")
 AddElementTag("R1", $bgColor="#FFF7ED", $fontColor="#63320A", $borderColor="#D97706", $borderThickness="2", $legendText="R1: первый релиз")
 AddElementTag("R2", $bgColor="#F5F3FF", $fontColor="#33266B", $borderColor="#8B5CF6", $borderThickness="2", $legendText="R2: второй релиз")
 
-Person(user, "Пользователь в браузере", "Роли и область доступа проверяет сервер")
-System_Ext(mail, "Почтовый сервис", "Принимает письма и уведомления")
-System_Ext(source, "Внешняя спортивная база [R2]", "Пакет данных выбранного поставщика", $tags="R2")
+Person(user, "Пользователи сервиса", "Работают через браузер")
+System_Ext(mail, "Почтовый сервис", "Доставляет письма пользователям и администратору")
+System_Ext(source, "Внешняя спортивная база [R2]", "Предоставляет пакеты данных для импорта", $tags="R2")
 
 System_Boundary(sport, "Спортивная статистика") {
-    Container(web, "Веб-приложение", "Python 3.13 / Django 5.2 LTS", "HTML-страницы, формы, права, матчи, протоколы, статистика и JSON табло", $sprite="django")
-    Container(short_jobs, "Обработчик писем и материалов", "Python / Django management command", "MVP: почта. R1: отчёты и инфографика. R2: прогнозы. Одна задача за раз", $sprite="python")
-    Container(video_jobs, "Обработчик видео [R1]", "Python / FFmpeg", "Обрабатывает одно видео за раз; сохраняет результат текущей попытки", $sprite="python", $tags="R1")
-    ContainerDb(db, "База данных", "PostgreSQL 18", "Участники, матчи, действия, версии, права, аудит, задания и попытки", $sprite="postgresql")
-    Container(files, "Файлы материалов [R1]", "Закрытый каталог сервера", "Видео, фрагменты, HTML-отчёты и изображения. Сведения и ссылки находятся в БД", $tags="R1")
-    Container(maintenance, "Служебные команды", "Python / pg_dump / планировщик ОС", "Проверка приложения и БД; ежедневная согласованная копия базы и файлов", $sprite="python")
-    Container(backups, "Резервные копии", "Файлы на отдельном носителе", "Последние 7 исправных комплектов; контрольные суммы и версия приложения")
+    Container(web, "Веб-приложение", "Python 3.13 / Django 5.2 LTS", "Принимает формы, применяет бизнес-правила и отдаёт HTML и JSON", $sprite="django")
+    Container(short_jobs, "Обработчик писем и материалов", "Python / Django", "Отправляет почту. С R1 готовит отчёты и инфографику, с R2 считает прогнозы", $sprite="python")
+    Container(video_jobs, "Обработчик видео [R1]", "Python / FFmpeg", "Обрабатывает видео и сохраняет готовые файлы", $sprite="python", $tags="R1")
+    Container(monitor, "Проверка доступности", "Python", "Раз в минуту проверяет приложение и доступ к базе через /health", $sprite="python")
+    Container(backup, "Резервное копирование", "Python / pg_dump", "Ежедневно готовит и проверяет согласованную копию данных", $sprite="python")
+    ContainerDb(db, "База данных", "PostgreSQL 18", "Хранит аккаунты, соревнования, матчи, версии и задания", $sprite="postgresql")
+    ContainerDb(files, "Файлы материалов [R1]", "Закрытый каталог сервера", "Хранит видео, фрагменты, отчёты и изображения", $tags="R1")
+    ContainerDb(backups, "Резервные копии", "Файловая система", "Хранит семь проверенных комплектов")
 }
 
-Rel_D(user, web, "Запрашивает страницы и JSON табло, отправляет формы", "HTTPS")
-Rel_D(web, db, "Читает и сохраняет данные и задания", "SQL/TCP")
-Rel_D(short_jobs, db, "Забирает задания и сохраняет итоги", "SQL/TCP")
-Rel_D(video_jobs, db, "Забирает видеозадания и сохраняет итоги", "SQL/TCP")
-Rel_D(short_jobs, mail, "Передаёт письма", "SMTP/TLS")
-Rel_Up(web, source, "Получает пакет через адаптер [R2]", "HTTPS/JSON")
-Rel_D(web, files, "Принимает и выдаёт файлы [R1]", "Файловый API ОС")
-Rel_D(short_jobs, files, "Сохраняет материалы [R1]", "Файловый API ОС")
-Rel_D(video_jobs, files, "Читает и сохраняет видео [R1]", "Файловый API ОС")
-Rel_R(maintenance, web, "Проверяет /health раз в минуту", "HTTPS")
-Rel_D(maintenance, db, "Создаёт дамп БД", "SQL/TCP; pg_dump")
-Rel_D(maintenance, files, "Читает файлы для копии [R1]", "Файловый API ОС")
-Rel_D(maintenance, backups, "Сохраняет и проверяет копии", "Файловый API ОС")
-Rel_L(maintenance, mail, "Отправляет уведомления о сбоях", "SMTP/TLS")
+Rel_D(user, web, "Запрашивают страницы и табло, отправляют формы", "HTTPS")
+Rel_D(web, db, "Читает и сохраняет данные, ставит задания", "SQL/TCP")
+Rel_D(short_jobs, db, "Забирает задания, пишет результат", "SQL/TCP")
+Rel_D(video_jobs, db, "Забирает видеозадания, пишет результат", "SQL/TCP")
+Rel_Up(short_jobs, mail, "Передаёт письма", "SMTP/TLS")
+Rel_R(web, source, "Запрашивает данные для импорта", "HTTPS / JSON")
+Rel_D(web, files, "Сохраняет загрузки, выдаёт файлы", "Файловый API ОС")
+Rel_D(short_jobs, files, "Сохраняет материалы", "Файловый API ОС")
+Rel_D(video_jobs, files, "Читает и сохраняет видео", "Файловый API ОС")
+Rel_R(monitor, web, "Проверяет /health", "HTTPS")
+Rel_Up(monitor, mail, "Сообщает о недоступности", "SMTP/TLS")
+Rel_D(backup, db, "Снимает дамп", "SQL/TCP")
+Rel_D(backup, files, "Считывает файлы для копии", "Файловый API ОС")
+Rel_D(backup, backups, "Сохраняет и проверяет копии", "Файловый API ОС")
+Rel_Up(backup, mail, "Сообщает об ошибке копии", "SMTP/TLS")
 
 Lay_R(db, files)
-Lay_R(maintenance, web)
+Lay_R(monitor, web)
 Lay_R(short_jobs, video_jobs)
 SHOW_LEGEND()
 @enduml

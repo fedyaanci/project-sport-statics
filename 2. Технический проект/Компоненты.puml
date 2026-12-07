@@ -6,38 +6,45 @@
 !include lib/icons/devicons2/python.puml
 !include lib/icons/devicons2/postgresql.puml
 
-title Спортивная статистика | L3: Ведение матча
+title C4 / Component — Веб-приложение: ведение матча
 LAYOUT_TOP_DOWN()
 UpdateLegendTitle("Легенда")
 
-Person(user, "Пользователь в браузере", "Оператор, организатор или зритель")
-ContainerDb(db, "База данных", "PostgreSQL 18", "Та же база, что на L2", $sprite="postgresql")
+Person(operator, "Оператор", "Ведёт протокол матча")
+Person(organizer, "Организатор", "Отвечает за соревнование")
+Person(reader, "Читатель", "Гость, игрок, фанат или аналитик")
+ContainerDb(db, "База данных", "PostgreSQL 18", "Хранит аккаунты, соревнования, матчи, версии и задания", $sprite="postgresql")
 
-Container_Boundary(web, "Веб-приложение | Python / Django") {
-    Component(access, "Аккаунты и доступ", "Django Auth / Python", "Проверяет право на операцию в конкретном матче")
-    Component(competitions, "Соревнования и составы", "Python", "Предоставляет сведения о подтверждённых составах и участниках")
+Container_Boundary(web, "Веб-приложение (Django)") {
+    Component(access, "Аккаунты и доступ", "Django Auth / ORM", "Проверяет сеанс и права в конкретном матче")
+    Component(competitions, "Соревнования и составы", "Python / Django ORM", "Предоставляет подтверждённые составы матча")
 
-    Component(pages, "Страницы и JSON матча", "Django views / forms", "Принимает формы и запросы табло. Возвращает HTML или JSON", $sprite="django")
-    Component(commands, "Команды матча", "Python", "Записывает и исправляет игровые действия, завершает матч и меняет видимость табло", $sprite="python")
-    Component(protocols, "Протоколы и публикация", "Python", "Формирует, возвращает на доработку, подтверждает и публикует протокол. Открывает официальную корректировку")
-    Component(scoreboard, "Чтение табло", "Python", "Возвращает сохранённые показатели одной версии с учётом видимости")
-    Component(rules, "Правила матча", "Python", "Проверяет допустимость действия и рассчитывает предварительные показатели")
-    Component(storage, "Доступ к данным матча", "Django ORM / Psycopg 3", "Читает данные и сохраняет действия, версии и протоколы в транзакциях")
+    Component(pages, "Веб-интерфейс матча", "Django views / forms", "Принимает запросы и возвращает HTML или JSON", $sprite="django")
+    Component(commands, "Ведение матча", "Python", "Меняет состояние матча, игровые действия и видимость табло", $sprite="python")
+    Component(protocols, "Управление протоколом", "Python", "Ведёт проверку и публикацию версий протокола. Открывает корректировку")
+    Component(scoreboard, "Чтение табло", "Python", "Возвращает сохранённый счёт одной версии по правилам видимости")
+    Component(rules, "Правила матча", "Python", "Проверяет игровые действия и рассчитывает предварительный счёт")
+    Component(storage, "Доступ к данным матча", "Django ORM / Psycopg 3", "Читает и сохраняет действия, версии, протоколы и аудит")
 }
 
-Rel_D(user, pages, "Отправляет формы и запрашивает табло", "HTTPS")
-Rel_D(pages, commands, "Передаёт команду, версию и ключ повтора")
+Rel_D(operator, pages, "Ведёт матч и готовит протокол", "HTTPS")
+Rel_D(organizer, pages, "Проверяет и подтверждает протокол", "HTTPS")
+Rel_D(reader, pages, "Открывает табло", "HTTPS")
+Rel_D(pages, commands, "Передаёт команду по матчу")
 Rel_D(pages, protocols, "Передаёт команду по протоколу")
-Rel_D(pages, scoreboard, "Запрашивает текущее табло")
-Rel_R(commands, access, "Проверяет право вести матч")
-Rel_L(protocols, access, "Проверяет право на протокол")
-Rel_D(commands, competitions, "Читает составы и участников")
+Rel_D(pages, scoreboard, "Запрашивает табло")
+Rel_D(commands, access, "Проверяет право вести матч")
+Rel_D(protocols, access, "Проверяет право на протокол")
+Rel_D(scoreboard, access, "Проверяет доступ к закрытому табло")
+Rel_D(commands, competitions, "Получает подтверждённые составы")
 Rel_D(commands, rules, "Проверяет действие и рассчитывает счёт")
-Rel_D(commands, storage, "Сохраняет правку с историей")
-Rel_D(protocols, storage, "Сверяет версию и сохраняет протокол")
-Rel_D(scoreboard, storage, "Читает видимость и счёт одной версии")
-Rel_D(storage, db, "Читает данные и выполняет транзакции", "SQL/TCP")
+Rel_D(commands, storage, "Сохраняет правку и историю")
+Rel_D(protocols, storage, "Читает версию, сохраняет протокол")
+Rel_D(scoreboard, storage, "Читает видимость и сохранённый счёт")
+Rel_D(access, db, "Читает сеансы и назначения", "SQL/TCP")
+Rel_D(competitions, db, "Читает составы и заявки", "SQL/TCP")
+Rel_D(storage, db, "Читает и сохраняет данные матча", "SQL/TCP")
 
 SHOW_LEGEND()
-caption Внутренние стрелки показывают вызовы Python. Показаны компоненты модуля «Матчи» и те части веб-приложения, от которых он зависит.
+caption Внутренние связи — вызовы Python. Область диаграммы — модуль «Матчи» и его зависимости.
 @enduml
